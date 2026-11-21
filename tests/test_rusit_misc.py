@@ -66,6 +66,30 @@ class TestEdgeCases:
         result = tr.translate("Я — человек.")
         assert "человек" in result
 
+    def test_proper_name_sequence(self, tr):
+        # ФИО целиком: все заглавные слова, включая начальное.
+        assert tr.translate(
+            "Куликова Ольга Николаевна"
+        ) == "Куликова Ольга Николаевна"
+
+    @pytest.mark.parametrize("text", [
+        "Мы встретились с Ольгой Куликовой в Москве",
+        "он прочитал Войну и мир",
+        "Жил да был Ленин",
+    ])
+    def test_proper_name_mid_sentence(self, tr, text):
+        # Имена посреди предложения проходят без изменений.
+        result = tr.translate(text)
+        for word in text.split():
+            if word[:1].isupper() and word != text.split()[0]:
+                assert word in result
+
+    def test_sentence_initial_common_word_translated(self, tr):
+        # Обычное слово в начале предложения переводится как прежде.
+        result = tr.translate("Мама мыла раму.")
+        assert result == "мама был мыти рама"
+
+
 
 
 # ═══════════════════════════════════════════════

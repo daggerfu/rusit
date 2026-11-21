@@ -11,7 +11,7 @@ from typing import Dict, Optional, Set
 
 import pymorphy3
 
-from .tokenizer import tokenize
+from .tokenizer import _TOKEN_RE, tokenize
 from .translator_constants import (
     _AMBIGUOUS_POSSESSIVES,
     _DATIVE_PRONOUNS,
@@ -198,6 +198,24 @@ class RusitTranslator(SpacyMixin, SyntaxMixin, VerbsMixin, NominalsMixin):
         tokens = tokenize(sentence)
         if not tokens:
             return ""
+        # Собственные имена (§имена): слово с большой буквы посреди
+        # предложения — или в начале, если за ним следует ещё одно
+        # заглавное, — проходит без изменений в исходном написании:
+        # «Куликова Ольга Николаевна».
+        raw_words = [
+            w for w in _TOKEN_RE.findall(sentence)
+            if not self._is_punctuation(w)
+        ]
+        protected: dict[str, str] = {}
+        for i, word in enumerate(raw_words):
+            if not word[:1].isupper():
+                continue
+            if i > 0 or (
+                i == 0
+                and len(raw_words) > 1
+                and raw_words[1][:1].isupper()
+            ):
+                protected[word.lower().replace("ё", "е")] = word
         self._prepare_spacy(tokens, sentence)
         original_tokens = list(tokens)
 
@@ -257,6 +275,15 @@ class RusitTranslator(SpacyMixin, SyntaxMixin, VerbsMixin, NominalsMixin):
                     emitted_tam.clear()
                 continue
             if index in consumed:
+                continue
+
+            # ── Собственные имена ──
+            # Защищённые заглавные токены выдаются как есть.
+            if token in protected:
+                if pending_preposition:
+                    output.append(pending_preposition)
+                    pending_preposition = None
+                output.append(protected[token])
                 continue
 
             # ── Союзы ──

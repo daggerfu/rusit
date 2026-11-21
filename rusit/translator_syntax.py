@@ -280,7 +280,9 @@ class SyntaxMixin:
             if p.tag.POS != "ADJF" or "Poss" not in str(p.tag):
                 continue
             lemma = p.normal_form.replace("ё", "е")
-            if lemma.endswith("ин"):
+            # Лемма, заданная в лексиконе как имя (напр. «ленин»),
+            # не является притяжательным прилагательным.
+            if lemma.endswith("ин") and lemma not in self.nouns:
                 return lemma[:-2] + "а"
         return None
 
