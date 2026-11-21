@@ -22,6 +22,15 @@ class VerbsMixin:
 
         parse = max(impr_parses, key=lambda p: p.score)
 
+        # Инфинитив на «ть/ться» не бывает императивом. pymorphy иногда
+        # даёт ему низкооценочный разбор редкого глагола в повелительном
+        # наклонении («сгруппироваться» → «сгруппироватиться»), из-за
+        # чего lexical form удваивала «ся». Такой разбор игнорируем.
+        if token.endswith(("ть", "ться")) and any(
+            p.tag.POS == "INFN" for p in parses
+        ):
+            return None
+
         # Омонимия «попали» = прош.вр. «попасть» / имп. «попалить»:
         # если императивный разбор — неизвестный глагол, а рядом
         # разбор с известной леммой не хуже по score, императиву
@@ -338,9 +347,18 @@ class VerbsMixin:
             base = re.sub(r"(ся|сь)$", "", lemma)
             if base in self.verbs:
                 return self.verbs[base]
-            candidate = base + "ть"
-            if candidate in self.verbs:
-                return self.verbs[candidate]
+            # «сгруппироваться» → «сгруппировать»: основа уже содержит
+            # инфинитивное «ть», прибавлять ещё одно нельзя.
+            candidates = (
+                [base, base + "ть"]
+                if base.endswith("ть")
+                else [base + "ть", base]
+            )
+            for candidate in candidates:
+                if candidate in self.verbs:
+                    return self.verbs[candidate]
+            if base.endswith("ть"):
+                return self._derive_verb_lexeme(base)
 
         return self._derive_verb_lexeme(lemma)
 

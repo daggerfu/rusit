@@ -57,9 +57,20 @@ class ValidationResult:
 class RusitValidator:
 
     def validate(self, sentence: str) -> ValidationResult:
-        tokens = sentence.lower().split()
+        # Каждая фраза проверяется отдельно: граничная частица и порядок
+        # зон относятся к клаузе, а не к целой строке файла.
+        parts = [
+            p for p in re.split(r"(?<=[.!?;])\s+", sentence.strip()) if p
+        ]
         errors: list[str] = []
-        warnings: list[str] = []
+        for part in parts:
+            errors.extend(self._validate_tokens(part.lower().split()))
+        return ValidationResult(
+            ok=len(errors) == 0, errors=errors, warnings=[]
+        )
+
+    def _validate_tokens(self, tokens: list[str]) -> list[str]:
+        errors: list[str] = []
 
         particles = [t for t in tokens if t in ZONE_ORDER]
 
@@ -100,7 +111,7 @@ class RusitValidator:
                 if i + 1 >= len(tokens):
                     errors.append(f"'{tok}' без зависимого слова")
 
-        return ValidationResult(ok=len(errors) == 0, errors=errors, warnings=warnings)
+        return errors
 
     def is_valid(self, sentence: str) -> bool:
         return self.validate(sentence).ok

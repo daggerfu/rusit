@@ -75,6 +75,12 @@ class TestImperative:
     def test_imperative_negative(self, tr):
         assert tr.translate("Не читай!") == "не чита!"
 
+    def test_infinitive_not_imperative(self, tr):
+        assert tr.translate("Сгруппироваться.") == "сгруппирова ся"
+
+    def test_reflexive_imperative_derived_lexeme(self, tr):
+        assert tr.translate("Сгруппируйтесь!") == "вы сгруппирова ся!"
+
     def test_imperative_plural(self, tr):
         assert tr.translate("Читайте!") == "вы чита!"
 
