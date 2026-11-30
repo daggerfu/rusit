@@ -365,17 +365,28 @@ class VerbsMixin:
 
     def _derive_verb_lexeme(self, lemma: str) -> str:
         if lemma.endswith("чь"):
-            return lemma[:-2] + "г"
-        if lemma.endswith("сть"):
-            return lemma[:-3] + "д"
-        if lemma.endswith("ти"):
-            return lemma[:-2] + "и"
-        if lemma.endswith("ть"):
+            lexeme = lemma[:-2] + "г"
+        elif lemma.endswith("сть"):
+            lexeme = lemma[:-3] + "д"
+        elif lemma.endswith("ти"):
+            lexeme = lemma[:-2] + "и"
+        elif lemma.endswith("ть"):
             stem = lemma[:-2]
-            if self._requires_epenthesis(stem):
-                return stem + "ти"
-            return stem
-        return lemma
+            lexeme = stem + "ти" if self._requires_epenthesis(stem) else stem
+        else:
+            lexeme = lemma
+        return self._normalize_verb_lexeme(lexeme)
+
+
+    def _normalize_verb_lexeme(self, lexeme: str) -> str:
+        """Правило 7: лексемы длиннее трёх букв оканчиваются на `и`."""
+        if len(lexeme) <= 3:
+            return lexeme
+        if lexeme[-1] in "аеёиоуыэюя":
+            return lexeme[:-1] + "и"
+        if lexeme[-1] in "бвгджзйклмнпрстфхцчшщ":
+            return lexeme + "и"
+        return lexeme
 
 
     def _requires_epenthesis(self, stem: str) -> bool:

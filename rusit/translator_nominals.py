@@ -5,11 +5,16 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .translator_constants import _PRONOUN_FALLBACKS, _SHORT_PREDICATIVES
+from .translator_constants import (
+    _DETERMINER_VARIANTS,
+    _PRONOUN_FALLBACKS,
+    _PRONOUN_VARIANTS,
+    _SHORT_PREDICATIVES,
+)
 
 class NominalsMixin:
     def _adjective_neuter(self, lemma: str) -> Optional[str]:
-        """Полная форма прилагательного среднего рода (§5.1)."""
+        """Каноническая форма прилагательного (§5.1): средний род без `-е`."""
         lemma = lemma.replace("ё", "е")
         for p in self.morph.parse(lemma):
             if p.tag.POS != "ADJF":
@@ -21,7 +26,8 @@ class NominalsMixin:
                 continue
             form = p.inflect({"neut", "sing", "nomn"})
             if form is not None:
-                return form.word.replace("ё", "е")
+                word = form.word.replace("ё", "е")
+                return word[:-1] if word.endswith("е") else word
         return None
 
 
@@ -89,8 +95,9 @@ class NominalsMixin:
 
     def _is_np_modifier_output(self, token: str) -> bool:
         # Определения в составе NP (прилагательные/квалификаторы).
-        if token in {"этот", "эти", "тот", "те", "каждый", "любой",
-                     "один", "мой", "твой", "наш", "ваш", "свой"}:
+        if token in _PRONOUN_VARIANTS or token in {
+            "один", "одна", "одно", "одни",
+        }:
             return False
         if token in self.qualifiers.values():
             return True
@@ -189,17 +196,17 @@ class NominalsMixin:
                 if p.tag.POS == "NOUN" and p.score > 0.1:
                     return [p.normal_form.replace("ё", "е")]
             # Прилагательное неизвестного происхождения всё же
-            # получает полную каноническую форму среднего рода (§5.2):
-            # «заинтересованные стороны» → «заинтересованное …».
+            # получает каноническую форму среднего рода без конечного `-е`
+            # (§5.1–5.2): «заинтересованные стороны» → «заинтересованно …».
             # Только ADJF: каноническая форма PRTF у pymorphy —
-            # инфинитив, а не полная форма причастия.
+            # инфинитив, а не прилагательное.
             for p in parses:
                 if p.tag.POS == "ADJF" and p.score > 0.1:
                     form = self._adjective_neuter(p.normal_form)
                     if form is not None:
                         return [form]
-            # Краткое прилагательное → полная каноническая форма:
-            # «необязательны» → «необязательное».
+            # Краткое прилагательное → каноническая форма без `-е`:
+            # «необязательны» → «необязательно».
             # Порог выше, чем у ADJF: неизвестные слова («зоркало»)
             # имеют низкий score краткого разбора.
             short = self._short_adjective_neuter(token)
@@ -410,22 +417,8 @@ class NominalsMixin:
 
 
     def _determiner(self, token: str) -> Optional[str]:
-        if token in {"один", "одна", "одно", "одни"}:
-            return "один"
-        if token in {"этот", "эта", "это"}:
-            return "этот"
-        if token == "эти":
-            return "эти"
-        if token in {"тот", "та", "то"}:
-            return "тот"
-        if token == "те":
-            return "те"
-        if token in {"все", "весь", "вся", "всё"}:
-            return "все"
-        if token in {"каждый", "каждая", "каждое"}:
-            return "каждый"
-        if token == "любой":
-            return "любой"
+        if token in _DETERMINER_VARIANTS:
+            return _DETERMINER_VARIANTS[token]
         # Склонённые формы: «этом», «того», «одним» и т.п.
         for p in self.morph.parse(token):
             lemma = p.normal_form.replace("ё", "е")

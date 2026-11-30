@@ -40,7 +40,7 @@ def test_inline_markup_preserved(tr):
         "а также [ссылка](https://example.com)."
     )
     assert tr.translate_markdown(source) == (
-        "этот **важное** текст и *курсив*, "
+        "это **важное** текст и *курсив*, "
         "а также [ссылка](https://example.com)."
     )
 

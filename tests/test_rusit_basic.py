@@ -170,7 +170,10 @@ class TestAspect:
 
     def test_future_perfective(self, tr):
         result = tr.translate("Я прочитаю книгу.")
-        assert result == "я буд кон чита книга"
+        assert result == "я буд кон чити книга"
+
+    def test_perfective_eat(self, tr):
+        assert tr.translate("Я тебя съем.") == "я буд кон ести ты"
 
     def test_perfective_close(self, tr):
         result = tr.translate("Они закрыли окна.")

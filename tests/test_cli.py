@@ -67,7 +67,7 @@ def test_translate_markdown_file_to_file(tmp_path):
     assert main(["translate", "-i", str(source), "-o", str(target)]) == 0
     assert target.read_text(encoding="utf-8") == (
         "# заголовок\n\n- первый пункт\n- второй пункт\n\n"
-        "этот **важное** текст и [ссылка](https://example.com).\n"
+        "это **важное** текст и [ссылка](https://example.com).\n"
     )
 
 

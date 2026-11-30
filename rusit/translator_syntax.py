@@ -8,6 +8,7 @@ from .translator_constants import (
     _AMBIGUOUS_POSSESSIVES,
     _DATIVE_PRONOUNS,
     _POSSESSIVES,
+    _POSSESSIVE_VARIANTS,
     _STANDALONE_POSSESSIVE_LEMMAS,
 )
 
@@ -293,7 +294,8 @@ class SyntaxMixin:
         """Каноническая форма притяжательного-лексемы.
 
         «мой/твой/наш/ваш/свой» и их склонённые формы сохраняются
-        как отдельные неизменяемые лексемы.
+        как отдельные неизменяемые лексемы. Номинативные родовые
+        варианты сохраняются без приведения к мужскому роду (§4.2).
         """
         for p in self.morph.parse(token):
             if p.tag.POS != "ADJF" or "Apro" not in str(p.tag):
@@ -315,6 +317,8 @@ class SyntaxMixin:
                     # «мой дом» (согласование) — притяжание;
                     # «мой руки» (нет) — уже отсеяно выше.
                     return lemma
+            if token in _POSSESSIVE_VARIANTS:
+                return token
             return lemma
         return None
 
