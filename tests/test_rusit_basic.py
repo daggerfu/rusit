@@ -276,17 +276,17 @@ class TestMutative:
     def test_sta_adjective(self, tr):
         result = tr.translate("Город стал тихим.")
         assert "ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
 
     def test_sta_state(self, tr):
         result = tr.translate("Вода стала холодной.")
         assert "ста" in result
-        assert "холодный" in result
+        assert "холодное" in result
 
     def test_sta_sky(self, tr):
         result = tr.translate("Небо стало тёмным.")
         assert "ста" in result
-        assert "темный" in result  # ё нормализуется в е
+        assert "темное" in result  # ё нормализуется в е
 
     def test_sta_profession(self, tr):
         result = tr.translate("Она стала врачом.")
@@ -302,12 +302,12 @@ class TestMutative:
     def test_sta_past(self, tr):
         result = tr.translate("Он стал грустным.")
         assert "ста" in result
-        assert "грустный" in result
+        assert "грустное" in result
 
     def test_sta_perfective(self, tr):
         result = tr.translate("Город стал тихим.")
         assert "кон ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
 
     def test_sta_future_perfective(self, tr):
         result = tr.translate("Она станет врачом.")
@@ -317,14 +317,14 @@ class TestMutative:
     def test_sta_imperfective(self, tr):
         result = tr.translate("Город становится тихим.")
         assert "ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
         assert "станови" not in result
         assert "ся" not in result
 
     def test_sta_past_imperfective(self, tr):
         result = tr.translate("Город становился тихим.")
         assert "был ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
 
 
 

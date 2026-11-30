@@ -68,16 +68,16 @@ class TestValidatorValid:
         assert validator.validate("я был нач чита").ok
 
     def test_mutative(self, validator):
-        assert validator.validate("город ста тихий").ok
+        assert validator.validate("город ста тихое").ok
 
     def test_mutative_noun(self, validator):
         assert validator.validate("он ста врач").ok
 
     def test_perfective_mutative(self, validator):
-        assert validator.validate("он кон ста тихий").ok
+        assert validator.validate("он кон ста тихое").ok
 
     def test_inchoative_mutative(self, validator):
-        assert validator.validate("он нач ста тихий").ok
+        assert validator.validate("он нач ста тихое").ok
 
     def test_acquisition_mutative(self, validator):
         assert validator.validate("он получ ста врач").ok
@@ -158,7 +158,7 @@ class TestValidatorInvalid:
         assert not result.ok
 
     def test_pro_with_sta(self, validator):
-        result = validator.validate("я про ста тихий")
+        result = validator.validate("я про ста тихое")
         assert not result.ok
 
     def test_sey_with_prod(self, validator):

@@ -107,7 +107,7 @@ class TestIntegration:
         assert "кон" in result or "приход" in result
         assert "город" in result
         assert "ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
 
     def test_people_closed_windows(self, tr):
         text = "Люди закрыли окна."
@@ -142,7 +142,7 @@ class TestIntegration:
         assert "три" in result
         assert "кон" in result
         assert "приход" in result or "прилет" in result
-        assert "новый" in result
+        assert "новое" in result
         assert "планета" in result
 
 
@@ -188,17 +188,17 @@ class TestParametrized:
         for marker in forbidden:
             assert marker not in result, f"Не должно быть '{marker}' в '{result}'"
 
-    @pytest.mark.parametrize("adjective,noun", [
-        ("большой", "дом"),
-        ("красивый", "дом"),
-        ("новый", "дом"),
-        ("старый", "дом"),
-        ("тихий", "город"),
-        ("холодный", "ветер"),
+    @pytest.mark.parametrize("adjective,canonical,noun", [
+        ("большой", "большое", "дом"),
+        ("красивый", "красивое", "дом"),
+        ("новый", "новое", "дом"),
+        ("старый", "старое", "дом"),
+        ("тихий", "тихое", "город"),
+        ("холодный", "холодное", "ветер"),
     ])
-    def test_qualitative_adjectives_full_form(self, tr, adjective, noun):
+    def test_qualitative_adjectives_full_form(self, tr, adjective, canonical, noun):
         result = tr.translate(f"{adjective.capitalize()} {noun}.")
-        assert adjective in result, f"'{adjective}' должно быть в '{result}'"
+        assert canonical in result, f"'{canonical}' должно быть в '{result}'"
 
     @pytest.mark.parametrize("sentence", [
         "я был чита книга",
@@ -208,10 +208,10 @@ class TestParametrized:
         "я нач чита",
         "я пере чита",
         "я прод чита",
-        "город ста тихий",
+        "город ста тихое",
         "он ста врач",
-        "он кон ста тихий",
-        "он нач ста тихий",
+        "он кон ста тихое",
+        "он нач ста тихое",
         "он получ ста врач",
         "он перест ста врач",
         "я про чита книга",
@@ -238,7 +238,7 @@ class TestParametrized:
         "я про сей чита",
         "я сей прод чита",
         "я сей кон чита",
-        "я про ста тихий",
+        "я про ста тихое",
     ])
     def test_invalid_sequences(self, validator, sentence):
         result = validator.validate(sentence)

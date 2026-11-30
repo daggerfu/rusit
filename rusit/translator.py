@@ -98,6 +98,11 @@ class RusitTranslator(SpacyMixin, SyntaxMixin, VerbsMixin, NominalsMixin):
         }
 
         self.morph = pymorphy3.MorphAnalyzer()
+        self.relative_adjective_neuter: Dict[str, str] = {}
+        for lemma in self.relative_adjectives:
+            form = self._adjective_neuter(lemma)
+            if form is not None:
+                self.relative_adjective_neuter[lemma] = form
         self.register = "neutral"
         self.use_spacy = use_spacy
         self.spacy_model = spacy_model
@@ -358,9 +363,9 @@ class RusitTranslator(SpacyMixin, SyntaxMixin, VerbsMixin, NominalsMixin):
                 continue
 
             # ── Сравнительная степень (§5.4) ──
-            # «он выше меня» → «он более высокий чем я».
+            # «он выше меня» → «он более высокое чем я».
             # Суффикс сравнительной степени заменяется словом «более»,
-            # полная форма прилагательного сохраняется (§5.2),
+            # прилагательное сохраняет форму среднего рода (§5.1),
             # стандарт сравнения вводится союзом «чем».
             if self._comparison_context(tokens, index):
                 positive = self._comparative_positive(token)

@@ -14,7 +14,7 @@
 
 ```bash
 python3 -m rusit.cli translate "Я прочитал новую книгу моего друга."
-# я кон чита новый книга мой у друг.
+# я кон чита новое книга мой у друг.
 
 python3 -m rusit.cli translate --input ru.txt --output rusit.txt
 # то же самое: -i ru.txt -o rusit.txt; '-' означает stdin/stdout

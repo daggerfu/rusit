@@ -54,10 +54,10 @@ class TestPrepositions:
     def test_instrument_marker_once_per_np(self, tr):
         """Один маркер «с» на именную группу (§13)."""
         assert tr.translate("Я пишу красной ручкой.") == (
-            "я пиши с красный ручка"
+            "я пиши с красное ручка"
         )
         assert tr.translate("Передаются служебными словами.") == (
-            "передава ся с служебный слово"
+            "передава ся с служебное слово"
         )
 
     def test_location_v(self, tr):
@@ -115,16 +115,16 @@ class TestPassive:
 # ═══════════════════════════════════════════════
 
 class TestAdjectives:
-    """Один тип: качественные и относительные — полная форма (§5.2)."""
+    """Один тип: качественные и относительные — средний род (§5.1)."""
 
     def test_qualitative_full_form(self, tr):
         result = tr.translate("Большой дом.")
-        assert "большой" in result
+        assert "большое" in result
         assert "дом" in result
 
     def test_qualitative_krasivyy(self, tr):
         result = tr.translate("Красивый дом.")
-        assert "красивый" in result
+        assert "красивое" in result
 
     @pytest.mark.parametrize(
         "text,expected",
@@ -138,46 +138,46 @@ class TestAdjectives:
 
     def test_qualitative_novyy(self, tr):
         result = tr.translate("Новая книга.")
-        assert "новый" in result
+        assert "новое" in result
         assert "новая" not in result
 
     def test_qualitative_tikhiy(self, tr):
         result = tr.translate("Тихий город.")
-        assert "тихий" in result
+        assert "тихое" in result
 
     def test_inflected_form_normalized(self, tr):
         result = tr.translate("Большого дома нет.")
-        assert "большой" in result
+        assert "большое" in result
         assert "большого" not in result
 
     def test_relative_preserved(self, tr):
         result = tr.translate("Деревянный стол.")
-        assert "деревянный" in result
+        assert "деревянное" in result
 
     def test_relative_lesnoy(self, tr):
         result = tr.translate("Лесной дом.")
-        assert "лесной" in result
+        assert "лесное" in result
 
     def test_relative_nauchnyy(self, tr):
         result = tr.translate("Научный журнал.")
-        assert "научный" in result
+        assert "научное" in result
 
     def test_comparative(self, tr):
         result = tr.translate("Более большой дом.")
         assert "более" in result
-        assert "большой" in result
+        assert "большое" in result
 
     def test_superlative(self, tr):
         result = tr.translate("Самый большой дом.")
         assert "самый" in result
-        assert "большой" in result
+        assert "большое" in result
 
     @pytest.mark.parametrize(
         "text,expected",
         [
-            ("Он выше меня.", "он более высокий чем я"),
-            ("Она лучше тебя.", "она более хороший чем ты"),
-            ("Он выше брата.", "он более высокий чем брат"),
+            ("Он выше меня.", "он более высокое чем я"),
+            ("Она лучше тебя.", "она более хорошее чем ты"),
+            ("Он выше брата.", "он более высокое чем брат"),
         ],
     )
     def test_comparative_suffix(self, tr, text, expected):
@@ -186,11 +186,11 @@ class TestAdjectives:
 
     def test_comparative_predicative_no_standard(self, tr):
         # Предикативное сравнение без стандарта (§5.4).
-        assert tr.translate("Это хуже.") == "этот более плохой"
+        assert tr.translate("Это хуже.") == "этот более плохое"
 
     def test_comparative_explicit_chem(self, tr):
         # Явный союз «чем» не дублируется.
-        assert tr.translate("Я выше, чем ты.") == "я более высокий чем ты"
+        assert tr.translate("Я выше, чем ты.") == "я более высокое чем ты"
 
     def test_comparative_not_quantifier(self, tr):
         # «больше» при количественном значении — не сравнение.
@@ -303,12 +303,12 @@ class TestNounPhraseNumber:
     """Грамматически нейтральное число: количество только по явному слову."""
 
     @pytest.mark.parametrize("russian, expected", [
-        ("Большие дома стоят.", "большой дом стоя"),
-        ("Маленькие дети играют.", "маленький ребёнок игра"),
-        ("Два больших дома.", "два большой дом"),
-        ("Все красивые дома.", "все красивый дом"),
-        ("Несколько старых книг.", "несколько старый книга"),
-        ("Много интересных книг.", "много интересный книга"),
+        ("Большие дома стоят.", "большое дом стоя"),
+        ("Маленькие дети играют.", "маленькое ребёнок игра"),
+        ("Два больших дома.", "два большое дом"),
+        ("Все красивые дома.", "все красивое дом"),
+        ("Несколько старых книг.", "несколько старое книга"),
+        ("Много интересных книг.", "много интересное книга"),
         ("Дети любят книги.", "ребёнок люби книга"),
         ("Они любят книги.", "они люби книга"),
     ])

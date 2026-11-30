@@ -47,7 +47,7 @@ class TestSubordinateClauses:
         assert "когда" in result
         assert "зима" in result
         assert "ста" in result
-        assert "тихий" in result
+        assert "тихое" in result
 
     def test_esli_clause(self, tr):
         result = tr.translate("Если ты придёшь, я буду рад.")
@@ -93,8 +93,8 @@ class TestImperative:
         "text,expected",
         [
             ("день", "день"),
-            ("Добрый день", "добрый день"),
-            ("Добрый день!", "добрый день!"),
+            ("Добрый день", "доброе день"),
+            ("Добрый день!", "доброе день!"),
         ],
     )
     def test_noun_not_misread_as_imperative(self, tr, text, expected):
@@ -267,8 +267,8 @@ class TestParticipleClauses:
             "использующий русскую лексику.",
             preserve_punctuation=True,
         ) == (
-            "искусственный аналитический язык, "
-            "использующий русский лексика."
+            "искусственное аналитическое язык, "
+            "использующий русское лексика."
         )
 
     def test_preverbal_agent_not_duplicated(self, tr):

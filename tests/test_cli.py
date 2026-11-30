@@ -67,7 +67,7 @@ def test_translate_markdown_file_to_file(tmp_path):
     assert main(["translate", "-i", str(source), "-o", str(target)]) == 0
     assert target.read_text(encoding="utf-8") == (
         "# заголовок\n\n- первый пункт\n- второй пункт\n\n"
-        "этот **важный** текст и [ссылка](https://example.com).\n"
+        "этот **важное** текст и [ссылка](https://example.com).\n"
     )
 
 
@@ -78,4 +78,4 @@ def test_translate_markdown_flag_overrides_extension(tmp_path, capsys):
     assert main(
         ["translate", "-i", str(source), "--format", "markdown"]
     ) == 0
-    assert capsys.readouterr().out == "текст **жирный**.\n"
+    assert capsys.readouterr().out == "текст **жирное**.\n"

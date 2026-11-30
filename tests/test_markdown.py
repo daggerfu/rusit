@@ -40,7 +40,7 @@ def test_inline_markup_preserved(tr):
         "а также [ссылка](https://example.com)."
     )
     assert tr.translate_markdown(source) == (
-        "этот **важный** текст и *курсив*, "
+        "этот **важное** текст и *курсив*, "
         "а также [ссылка](https://example.com)."
     )
 
@@ -71,7 +71,7 @@ def test_front_matter_and_table_preserved(tr):
         "title: Тест\n"
         "---\n"
         "\n"
-        "| русский | rusit |\n"
+        "| русское | rusit |\n"
         "| --- | --- |\n"
         "| книга | книга |\n"
     )
