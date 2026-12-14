@@ -1,0 +1,36 @@
+skribisto: 1
+title: "РУСИТ: учебник языка"
+subtitle: "Часть I. Правила, примеры и упражнения"
+author: "Проект rusit"
+date: "14 декабря 2026"
+edition: "Черновик, том I"
+lang: "ru"
+output: "rusit-part1"
+theme: "theme/book.css"
+build:
+  pipeline: "weasyprint"
+  out_dir: "out"
+  html: true
+  pdf: true
+  papersize: "A4"
+  toc_depth: 2
+  words_per_page: 450
+  math: true
+  formula_cache: true
+fonts:
+  main: "Old Standard TT"
+  sans: "Liberation Sans"
+  mono: "Liberation Mono"
+parts:
+  - name: "Часть I. Учебник языка РУСИТ"
+    chapters:
+      - {file: "chapters/00-preface.md", number: "0", title: "Как устроена эта книга", status: "draft", target_words: 500, skip_exercises: true}
+      - {file: "chapters/01-what-is-rusit.md", number: "1", title: "Что такое РУСИТ и зачем он нужен", status: "draft", target_words: 900}
+      - {file: "chapters/02-lexeme-and-lexicon.md", number: "2", title: "Лексема, словарь и нормализация", status: "draft", target_words: 900}
+      - {file: "chapters/03-verb-and-tam.md", number: "3", title: "Глагол: время, вид, фаза и мутатив", status: "draft", target_words: 1200}
+      - {file: "chapters/04-imperative-negation-q.md", number: "4", title: "Императив, отрицание и вопрос", status: "draft", target_words: 900}
+      - {file: "chapters/05-condition-modality.md", number: "5", title: "Условие, сослагательность и модальность", status: "draft", target_words: 900}
+      - {file: "chapters/06-nominal-group.md", number: "6", title: "Именная группа", status: "draft", target_words: 1100}
+      - {file: "chapters/07-relations-passive.md", number: "7", title: "Реляционные слова и пассив", status: "draft", target_words: 1100}
+      - {file: "chapters/08-syntax-and-text.md", number: "8", title: "Синтаксис и связный текст", status: "draft", target_words: 1100}
+      - {file: "chapters/09-practice.md", number: "9", title: "Практикум: разбор переводов и типичные ошибки", status: "draft", target_words: 900}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="92" fill="none" stroke="#2f6b4f" stroke-width="4"/>
+  <circle cx="100" cy="100" r="82" fill="none" stroke="#b08a3a" stroke-width="1.5"/>
+  <text x="100" y="125" text-anchor="middle" font-family="Liberation Serif, serif" font-size="78" fill="#1f1b17">Р</text>
+  <circle cx="100" cy="22" r="5" fill="#8c2f2a"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="210" viewBox="0 0 520 210">
+  <rect x="10" y="10" width="500" height="190" fill="#fffcf7" stroke="#cfc6b8"/>
+  <rect x="30" y="30" width="460" height="34" fill="#2f6b4f"/>
+  <text x="45" y="52" font-family="Liberation Sans, sans-serif" font-size="15" fill="#ffffff">4. Дискурсивный уровень — фокус, регистр, кванторы</text>
+  <rect x="30" y="74" width="460" height="34" fill="#5c564f"/>
+  <text x="45" y="96" font-family="Liberation Sans, sans-serif" font-size="15" fill="#ffffff">3. Синтаксический уровень — SVO, вопросы, пассив</text>
+  <rect x="30" y="118" width="460" height="34" fill="#b08a3a"/>
+  <text x="45" y="140" font-family="Liberation Sans, sans-serif" font-size="15" fill="#ffffff">2. Грамматический уровень — TAM, вид, отрицание</text>
+  <rect x="30" y="162" width="460" height="34" fill="#8c2f2a"/>
+  <text x="45" y="184" font-family="Liberation Sans, sans-serif" font-size="15" fill="#ffffff">1. Лексический уровень — неизменяемые лексемы</text>
+</svg>

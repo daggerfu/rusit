@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180">
+  <rect x="10" y="10" width="620" height="160" fill="#fffcf7" stroke="#cfc6b8"/>
+  <g font-family="Liberation Sans, sans-serif" font-size="13" fill="#1f1b17">
+    <rect x="30" y="40" width="70" height="34" fill="#f1ece3" stroke="#cfc6b8"/><text x="43" y="62">не</text>
+    <rect x="110" y="40" width="90" height="34" fill="#f1ece3" stroke="#cfc6b8"/><text x="122" y="62">был/буд</text>
+    <rect x="210" y="40" width="80" height="34" fill="#f1ece3" stroke="#cfc6b8"/><text x="225" y="62">про/сей</text>
+    <rect x="300" y="40" width="130" height="34" fill="#f1ece3" stroke="#cfc6b8"/><text x="312" y="62">граничная</text>
+    <rect x="440" y="40" width="70" height="34" fill="#2f6b4f"/><text x="462" y="62" fill="#ffffff">V</text>
+    <rect x="520" y="40" width="70" height="34" fill="#f1ece3" stroke="#cfc6b8"/><text x="540" y="62">ся</text>
+  </g>
+  <text x="30" y="112" font-family="Liberation Serif, serif" font-size="14" fill="#5c564f">Граничная: кон · нач · пере · прод · получ · перест</text>
+  <text x="30" y="140" font-family="Liberation Serif, serif" font-size="14" fill="#5c564f">Мутативная группа: ста + NP/AP</text>
+</svg>
