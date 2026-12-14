@@ -33,13 +33,13 @@ PYTHONPATH=. python3 book/code/train_fasttext.py --input data/nlp/rusit.txt --ou
 
 Перед интерпретацией соседей полезно посмотреть на сами распределения.
 
-![](../figures/p4_token_stats.png)
+![](figures/p4_token_stats.png)
 
-![](../figures/p4_top_ru.png)
+![](figures/p4_top_ru.png)
 
-![](../figures/p4_top_rusit.png)
+![](figures/p4_top_rusit.png)
 
-![](../figures/p4_fasttext_vocab.png)
+![](figures/p4_fasttext_vocab.png)
 
 RUSIT в этом корпусе содержит существенно больше служебных маркеров в топе (`был`, `кон`, `ся`, `у`, `с`), а RU — больше служебных словоформ русского (`в`, `и`, `на`, `что`, `не`, `с`). Это ожидаемо: в РУСИТ часть грамматики вынесена в отдельные частицы.
 
@@ -91,11 +91,11 @@ RUSIT в этом корпусе содержит существенно бол�
 
 ## 23.5. Количественный сигнал и шум
 
-![](../figures/p4_rusit_neighbor_sim.png)
+![](figures/p4_rusit_neighbor_sim.png)
 
-![](../figures/p4_ru_neighbor_sim.png)
+![](figures/p4_ru_neighbor_sim.png)
 
-![](../figures/p4_particle_top1_sim.png)
+![](figures/p4_particle_top1_sim.png)
 
 На графиках видно, что многие top-1 соседи имеют очень высокую cosine-близость (~0.99–1.0). Для маленького корпуса это не признак «идеальной семантики»; часто это эффект ограниченного словаря, частотности и char n-gram-совпадений (особенно для `кон`, `ся`, `би`).
 

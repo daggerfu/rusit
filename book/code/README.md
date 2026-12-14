@@ -9,6 +9,7 @@
 - `visualize_embeddings.py` — строит PCA и t-SNE проекции (sklearn/matplotlib).
 - `tokenizer_analysis.py` — анализ словных токенов и BPE (библиотека `tokenizers`).
 - `run_all.py` — запускает весь пайплайн по шагам.
+- `sync_html_figures.py` — копирует `book/figures/` в `book/out/figures/`, чтобы рисунки отображались и в HTML-сборке (PDF использует `book/figures/` напрямую).
 
 ## Зависимости
 
@@ -31,6 +32,12 @@ python3 book/code/visualize_embeddings.py --ru-model models/fasttext/ru.model --
 
 ```bash
 python3 book/code/run_all.py --max-sentences 12000
+```
+
+После `skribisto --project book build` обновить копию рисунков для HTML:
+
+```bash
+python3 book/code/sync_html_figures.py
 ```
 
 ## Примечания (честно)

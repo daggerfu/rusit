@@ -31,29 +31,29 @@ PYTHONPATH=. python3 book/code/visualize_embeddings.py \
 
 ### RU — PCA
 
-![](../figures/ru_pca.png)
+![](figures/ru_pca.png)
 
 ### RU — t-SNE
 
-![](../figures/ru_tsne.png)
+![](figures/ru_tsne.png)
 
 ### RUSIT — PCA
 
-![](../figures/rusit_pca.png)
+![](figures/rusit_pca.png)
 
 ### RUSIT — t-SNE
 
-![](../figures/rusit_tsne.png)
+![](figures/rusit_tsne.png)
 
 ## 24.3. Проекции с выделением служебных маркеров
 
 Для интерпретации полезно дополнительно выделить служебные/частотные маркеры.
 
-![](../figures/ru_tsne_marked.png)
+![](figures/p4_ru_tsne_marked.png)
 
-![](../figures/rusit_pca_marked.png)
+![](figures/p4_rusit_pca_marked.png)
 
-![](../figures/rusit_tsne_marked.png)
+![](figures/p4_rusit_tsne_marked.png)
 
 ## 24.4. Что можно увидеть
 

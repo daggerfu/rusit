@@ -38,7 +38,7 @@ PYTHONPATH=. python3 book/code/run_all.py --max-sentences 6000 --dim 100 --epoch
 | Уникальные типы RU | 19 613 |
 | Уникальные типы RUSIT | 12 994 |
 
-![](../figures/p4_corpus_sizes.png)
+![](figures/p4_corpus_sizes.png)
 
 Фактические артефакты:
 
@@ -65,9 +65,9 @@ data/nlp/stats.json
 
 Качество teacher'а важно измерять до NLP-анализа: если корпус шумный, шум уйдёт и в эмбеддинги.
 
-![](../figures/p4_validator_pass.png)
+![](figures/p4_validator_pass.png)
 
-![](../figures/p4_validator_error_types.png)
+![](figures/p4_validator_error_types.png)
 
 Основные категории ошибок валидатора (на 700 невалидных строк):
 
@@ -82,9 +82,9 @@ data/nlp/stats.json
 
 ## 22.5. Распределение длин и источников
 
-![](../figures/p4_length_hist.png)
+![](figures/p4_length_hist.png)
 
-![](../figures/p4_length_scatter.png)
+![](figures/p4_length_scatter.png)
 
 Средняя длина (regex-слова): RU **9.99**, RUSIT **11.63**; среднее отношение RUSIT/RU = **1.18**. RUSIT длиннее по токенам, потому что грамматика выносится в отдельные служебные слова (`был/буд/кон/не/ли/ся/би/...`), даже когда русская форма была одной словоформой.
 
@@ -100,7 +100,7 @@ data/nlp/stats.json
 
 Перекрытие словарей: **7 941** общий тип, **11 672** только в RU, **5 053** только в RUSIT. Это количественно показывает канонизацию: RU содержит много словоформ, RUSIT — меньше форм, но больше/иначе распределены служебные маркеры.
 
-![](../figures/p4_zipf_top200.png)
+![](figures/p4_zipf_top200.png)
 
 ## 22.7. Ограничения эксперимента
 
