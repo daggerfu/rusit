@@ -219,3 +219,8 @@ __marimo__/
 
 # Book build artifacts
 book/out/
+
+# NLP analysis generated artifacts (reproducible via book/code/run_all.py)
+data/nlp/
+models/
+reports/nlp/
