@@ -56,8 +56,17 @@ def main() -> None:
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     files = sorted(Path(args.books).glob('*.txt'))
     candidates = []
+    def read_text_auto(p: Path) -> str:
+        b = p.read_bytes()
+        for enc in ('utf-8', 'cp1251', 'koi8-r'):
+            try:
+                return b.decode(enc)
+            except UnicodeDecodeError:
+                continue
+        return b.decode('utf-8', errors='ignore')
+
     for bf in files:
-        for s in split_sentences(bf.read_text(encoding='utf-8', errors='ignore')):
+        for s in split_sentences(read_text_auto(bf)):
             s = normalize_text(s)
             if good_sentence(s, args.min_chars, args.max_chars, args.min_words):
                 candidates.append((s, bf.name))

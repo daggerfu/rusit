@@ -42,8 +42,7 @@ def main():
 
     def preprocess(batch):
         inp = tok(batch['ru'], truncation=True, max_length=args.max_length)
-        with tok.as_target_tokenizer():
-            labels = tok(batch['rusit'], truncation=True, max_length=args.max_length)
+        labels = tok(text_target=batch['rusit'], truncation=True, max_length=args.max_length)
         inp['labels'] = labels['input_ids']
         return inp
 
@@ -52,7 +51,7 @@ def main():
 
     training_args = Seq2SeqTrainingArguments(
         output_dir=args.output,
-        evaluation_strategy='steps',
+        eval_strategy='steps',
         save_strategy='steps',
         learning_rate=args.lr,
         per_device_train_batch_size=args.batch_size,
@@ -70,7 +69,7 @@ def main():
         report_to=[],
     )
     collator = DataCollatorForSeq2Seq(tok, model=model)
-    trainer = Seq2SeqTrainer(model=model, args=training_args, train_dataset=ds_tok['train'], eval_dataset=ds_tok['validation'], tokenizer=tok, data_collator=collator)
+    trainer = Seq2SeqTrainer(model=model, args=training_args, train_dataset=ds_tok['train'], eval_dataset=ds_tok['validation'], processing_class=tok, data_collator=collator)
     trainer.train()
     trainer.save_model(args.output)
     tok.save_pretrained(args.output)

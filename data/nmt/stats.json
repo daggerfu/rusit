@@ -1,0 +1,18 @@
+{
+  "books_files": 16,
+  "total": 40000,
+  "train": 36000,
+  "val": 2000,
+  "test": 2000,
+  "validator_invalid": 5244,
+  "validator_pass_rate": 0.8689,
+  "strict_validator": false,
+  "use_spacy": false,
+  "seed": 42,
+  "teacher": "rule-based-v5.3.1",
+  "files": {
+    "train": "data/nmt/train.jsonl",
+    "val": "data/nmt/val.jsonl",
+    "test": "data/nmt/test.jsonl"
+  }
+}
