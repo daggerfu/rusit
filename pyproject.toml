@@ -12,6 +12,17 @@ dependencies = [
   "spacy>=3.7",
 ]
 
+[project.optional-dependencies]
+nmt = [
+  "transformers>=4.40",
+  "datasets>=2.19",
+  "sentencepiece>=0.2",
+  "sacrebleu>=2.4",
+  "evaluate>=0.4",
+  "accelerate>=0.30",
+  "torch>=2.2",
+]
+
 [project.scripts]
 rusit = "rusit.cli:main"
 

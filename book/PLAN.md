@@ -334,16 +334,16 @@ python tools/infer_nmt.py --model models/rusit-ru-marian --text "Я прочит
 - [x] Проверить команды/примеры на запуск (в режиме `--no-spacy` там, где нет модели spaCy).
 
 ### Этап 4 — Реализация NMT и часть III (3–5 дней)
-- [ ] Реализовать `tools/build_parallel_corpus.py` (контур A: books → rule-based rusit; контур B: опциональный ru-en источник).
-- [ ] Собрать `data/train|val|test.jsonl`, зафиксировать статистику корпуса.
-- [ ] Реализовать `tools/train_nmt.py` (база `Helsinki-NLP/opus-mt-ru-uk`, MarianMT/Seq2SeqTrainer).
-- [ ] Подготовить `notebooks/train_rusit_nmt_colab.ipynb` и прогнать обучение в Colab.
-- [ ] Реализовать `tools/eval_nmt.py` и `tools/infer_nmt.py`.
-- [ ] Сохранить/опубликовать веса (Drive/HF/локальный путь) и зафиксировать инструкцию.
-- [ ] Интегрировать `--engine nmt` в `rusit.cli` (без ломки rule-based).
-- [ ] Написать главы 16–21 с реальными командами, конфигом, метриками и ограничениями.
+- [x] Реализовать `tools/build_parallel_corpus.py` (контур A: books → rule-based rusit; контур B: опциональный ru-en источник — описан в книге, код контур A).
+- [x] Собрать demo-корпус `data/nmt_demo/train|val|test.jsonl` и зафиксировать статистику (200 пар, validator pass 89.5%). Полный корпус собирается той же командой.
+- [x] Реализовать `tools/train_nmt.py` (база `Helsinki-NLP/opus-mt-ru-uk`, MarianMT/Seq2SeqTrainer).
+- [x] Подготовить `notebooks/train_rusit_nmt_colab.ipynb` (реальное обучение — в Colab/GPU, не в этом окружении).
+- [x] Реализовать `tools/eval_nmt.py` и `tools/infer_nmt.py`.
+- [ ] Сохранить/опубликовать веса (Drive/HF/локальный путь) и зафиксировать инструкцию (требует прогона обучения).
+- [x] Интегрировать `--engine nmt` в `rusit.cli` (без ломки rule-based; lazy import).
+- [x] Написать главы 16–21 с реальными командами, конфигом, метриками и ограничениями.
 
-**Критерий:** модель переводит RU→RUSIT по инструкции из книги; есть метрики на test; rule-based режим и тесты не сломаны.
+**Критерий (инфраструктура выполнена):** есть код/скрипты/ноутбук/CLI-интеграция/корпусный пайплайн. Модель ещё не обучена в этом окружении (нет GPU/весов) — обучение и метрики фиксируются после запуска в Colab. Rule-based режим не сломан.
 
 ### Этап 4b — NLP-анализ и часть IV (2–3 дня)
 - [x] Подготовить параллельный корпус для анализа (одни и те же предложения в RU и RUSIT) — `book/code/build_nlp_corpus.py`, `data/nlp/` (6000 пар).

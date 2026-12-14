@@ -84,6 +84,10 @@ def main(argv: list[str] | None = None) -> int:
         help="то же, что --format markdown",
     )
     tr.add_argument("--db", help="путь к SQLite-базе лексикона")
+    tr.add_argument("--engine", choices=["rule", "nmt"], default="rule", help="движок перевода (по умолчанию: rule)")
+    tr.add_argument("--model", help="путь или HF id модели для --engine nmt")
+    tr.add_argument("--device", default="auto", help="устройство для NMT: auto|cpu|cuda")
+    tr.add_argument("--max-length", type=int, default=128, help="макс. длина генерации для NMT")
     tr.add_argument(
         "--spacy", action="store_true", default=True,
         help="использовать spaCy (по умолчанию)",
@@ -183,11 +187,6 @@ def main(argv: list[str] | None = None) -> int:
         elif not text:
             text = sys.stdin.read().strip()
 
-        translator = RusitTranslator(
-            db_path=args.db,
-            use_spacy=args.spacy,
-            spacy_model=getattr(args, "spacy_model", "ru_core_news_sm"),
-        )
         markdown_suffixes = {
             ".md", ".markdown", ".mdown", ".mkd", ".mdx",
         }
@@ -201,19 +200,60 @@ def main(argv: list[str] | None = None) -> int:
             and (markdown_file or looks_like_markdown(text))
         )
 
-        if markdown:
-            translated = translator.translate_markdown(text)
-        elif from_file:
-            translated = "\n".join(
-                translator.translate(
-                    line, preserve_punctuation=True
-                )
-                for line in text.splitlines()
-            )
+        if args.engine == "nmt":
+            if not args.model:
+                print("translate: для --engine nmt нужен --model", file=sys.stderr)
+                return 2
+            try:
+                from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+                import torch
+            except ImportError as exc:
+                print('translate: NMT-зависимости не установлены. Установите: pip install -e ".[nmt]"', file=sys.stderr)
+                return 2
+            device = args.device
+            if device == "auto":
+                device = "cuda" if torch.cuda.is_available() else "cpu"
+            tok = AutoTokenizer.from_pretrained(args.model)
+            model = AutoModelForSeq2SeqLM.from_pretrained(args.model).to(device)
+            model.eval()
+            def _nmt_one(t: str) -> str:
+                batch = tok(t, return_tensors="pt", truncation=True, max_length=args.max_length).to(device)
+                with torch.no_grad():
+                    gen = model.generate(**batch, max_length=args.max_length, num_beams=4)
+                return tok.decode(gen[0], skip_special_tokens=True).strip()
+            if markdown:
+                from .markdown import MarkdownMasker
+                masker = MarkdownMasker()
+                # simple line-wise translation of masked plain segments
+                lines = []
+                for line in text.splitlines():
+                    masked = masker.mask(line)
+                    out = _nmt_one(masked)
+                    lines.append(masker.unmask(out))
+                translated = "\n".join(lines)
+            elif from_file:
+                translated = "\n".join(_nmt_one(line) for line in text.splitlines())
+            else:
+                translated = _nmt_one(text)
         else:
-            translated = translator.translate(
-                text, preserve_punctuation=True
+            translator = RusitTranslator(
+                db_path=args.db,
+                use_spacy=args.spacy,
+                spacy_model=getattr(args, "spacy_model", "ru_core_news_sm"),
             )
+            if markdown:
+                translated = translator.translate_markdown(text)
+            elif from_file:
+                translated = "\n".join(
+                    translator.translate(
+                        line, preserve_punctuation=True
+                    )
+                    for line in text.splitlines()
+                )
+            else:
+                translated = translator.translate(
+                    text, preserve_punctuation=True
+                )
 
         if args.output and args.output != "-":
             output = translated
