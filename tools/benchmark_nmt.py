@@ -30,6 +30,15 @@ CONFIGS = [
     {"name": "mbart50_lora_ru_lr2e4", "model": "facebook/mbart-large-50-many-to-many-mmt", "lr": 2e-4, "bs": 4, "steps": 500, "data": 8000, "maxlen": 96, "lora": 16},
     {"name": "mbart50_lora_long", "model": "facebook/mbart-large-50-many-to-many-mmt", "lr": 1e-4, "bs": 4, "steps": 900, "data": 16000, "maxlen": 96, "lora": 16},
     {"name": "marian_uk_lr1e4_max128", "model": "Helsinki-NLP/opus-mt-ru-uk", "lr": 1e-4, "bs": 8, "steps": 700, "data": 10000, "maxlen": 128},
+    {
+        "name": "marian_uk_continue_lr1e5",
+        "model": "/content/drive/MyDrive/diplom/rusit",
+        "lr": 1e-5,
+        "bs": 8,
+        "steps": 700,
+        "data": 16000,
+        "maxlen": 96,
+    },
 ]
 
 
@@ -139,6 +148,11 @@ def run_one(cfg: dict, train_rows, eval_rows, args, out_path: Path) -> dict:
                 target_modules=targets,
             )
             model = get_peft_model(model, lcfg)
+        if cfg.get("lora") is not None or "1.3B" in model_name:
+            # при gradient checkpointing эмбеддинги должны требовать градиенты,
+            # иначе до PEFT-слоя не придёт backprop
+            if hasattr(model, "enable_input_require_grads"):
+                model.enable_input_require_grads()
         total, trainable = count_params(model)
         result["params"] = total
         result["trainable_params"] = trainable
