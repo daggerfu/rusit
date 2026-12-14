@@ -1,11 +1,11 @@
 skribisto: 1
-title: "РУСИТ: язык и устройство проекта"
-subtitle: "Части I–II. Учебник языка и архитектура rule-based системы"
+title: "РУСИТ: язык, устройство проекта и нейросетевой переводчик"
+subtitle: "Части I–III. Учебник языка, архитектура и NMT-переводчик RU→РУСИТ"
 author: "Проект rusit"
 date: "14 декабря 2026"
-edition: "Черновик, том I–II"
+edition: "Черновик, том I–III"
 lang: "ru"
-output: "rusit-book-parts-1-2"
+output: "rusit-book-parts-1-3"
 theme: "theme/book.css"
 build:
   pipeline: "weasyprint"
@@ -42,3 +42,17 @@ parts:
       - {file: "chapters/13-translator-pipeline.md", number: "13", title: "Ядро переводчика: конвейер и миксины", status: "draft", target_words: 1500}
       - {file: "chapters/14-spacy-morphology.md", number: "14", title: "spaCy, pymorphy3 и синтаксические эвристики", status: "draft", target_words: 1400}
       - {file: "chapters/15-quality-and-tests.md", number: "15", title: "Валидатор, корпус, тесты и инструменты", status: "draft", target_words: 1400}
+  - name: "Часть III. Реализация нейросетевого переводчика RU→РУСИТ"
+    chapters:
+      - {file: "chapters/16-nmt-problem.md", number: "16", title: "Постановка задачи и выбор подхода", status: "draft", target_words: 1200}
+      - {file: "chapters/17-data-pipeline.md", number: "17", title: "Данные: параллельный корпус RU→РУСИТ и подготовка", status: "draft", target_words: 1400}
+      - {file: "chapters/18-models-tokenizers.md", number: "18", title: "MarianMT/Helsinki-NLP и NLLB: выбор базовой модели", status: "draft", target_words: 1400}
+      - {file: "chapters/19-training-colab.md", number: "19", title: "Дообучение в Google Colab: запуск и воспроизведение", status: "draft", target_words: 1400}
+      - {file: "chapters/20-evaluation.md", number: "20", title: "Оценка качества и регрессии", status: "draft", target_words: 1300}
+      - {file: "chapters/21-integration.md", number: "21", title: "Интеграция в CLI, упаковка и ограничения", status: "draft", target_words: 1300}
+  - name: "Часть IV. NLP-анализ РУСИТ"
+    chapters:
+      - {file: "chapters/22-nlp-setup.md", number: "22", title: "Корпус для NLP-анализа и постановка эксперимента", status: "draft", target_words: 1100}
+      - {file: "chapters/23-fasttext-embeddings.md", number: "23", title: "fastText-эмбеддинги RU и РУСИТ: обучение и сравнение", status: "draft", target_words: 1400}
+      - {file: "chapters/24-pca-tsne.md", number: "24", title: "PCA и t-SNE: структура пространств RU и РУСИТ", status: "draft", target_words: 1400}
+      - {file: "chapters/25-tokenizers-bpe.md", number: "25", title: "Токены и токенизаторы: слова, подслова, BPE", status: "draft", target_words: 1500}
