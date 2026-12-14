@@ -1,11 +1,11 @@
 skribisto: 1
-title: "РУСИТ: учебник языка"
-subtitle: "Часть I. Правила, примеры и упражнения"
+title: "РУСИТ: язык и устройство проекта"
+subtitle: "Части I–II. Учебник языка и архитектура rule-based системы"
 author: "Проект rusit"
 date: "14 декабря 2026"
-edition: "Черновик, том I"
+edition: "Черновик, том I–II"
 lang: "ru"
-output: "rusit-part1"
+output: "rusit-book-parts-1-2"
 theme: "theme/book.css"
 build:
   pipeline: "weasyprint"
@@ -34,3 +34,11 @@ parts:
       - {file: "chapters/07-relations-passive.md", number: "7", title: "Реляционные слова и пассив", status: "draft", target_words: 1100}
       - {file: "chapters/08-syntax-and-text.md", number: "8", title: "Синтаксис и связный текст", status: "draft", target_words: 1100}
       - {file: "chapters/09-practice.md", number: "9", title: "Практикум: разбор переводов и типичные ошибки", status: "draft", target_words: 900}
+  - name: "Часть II. Устройство и архитектура проекта"
+    chapters:
+      - {file: "chapters/10-project-overview.md", number: "10", title: "Обзор репозитория и точка входа", status: "draft", target_words: 1200}
+      - {file: "chapters/11-lexicon-data-model.md", number: "11", title: "Лексикон и модель данных", status: "draft", target_words: 1300}
+      - {file: "chapters/12-tokenizer-markdown.md", number: "12", title: "Токенизация и Markdown-режим", status: "draft", target_words: 1300}
+      - {file: "chapters/13-translator-pipeline.md", number: "13", title: "Ядро переводчика: конвейер и миксины", status: "draft", target_words: 1500}
+      - {file: "chapters/14-spacy-morphology.md", number: "14", title: "spaCy, pymorphy3 и синтаксические эвристики", status: "draft", target_words: 1400}
+      - {file: "chapters/15-quality-and-tests.md", number: "15", title: "Валидатор, корпус, тесты и инструменты", status: "draft", target_words: 1400}
