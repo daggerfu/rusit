@@ -27,6 +27,8 @@ PYTHONPATH=. python3 book/code/tokenizer_analysis.py --pairs data/nlp/pairs.json
 | Type-Token Ratio (TTR) | 0.260835 | 0.163055 |
 | Средняя длина токена | 4.6954 | 4.2585 |
 
+![](../figures/p4_token_stats.png)
+
 Топ-10 токенов:
 
 | RU | count | RUSIT | count |
@@ -42,6 +44,12 @@ PYTHONPATH=. python3 book/code/tokenizer_analysis.py --pairs data/nlp/pairs.json
 | `что` | 776 | `?` | 1357 |
 | `не` | 707 | `ся` | 1356 |
 
+![](../figures/p4_top_ru.png)
+
+![](../figures/p4_top_rusit.png)
+
+![](../figures/p4_zipf_top200.png)
+
 Наблюдение: в RUSIT частотные грамматические частицы (`был`, `кон`, `ся`, `у`, `с`) выходят в топ, а число уникальных типов заметно ниже (13 401 против 20 041). Это соответствует идее канонизации словоформ + вынесения грамматики в частицы.
 
 ## 25.3. BPE (фактические)
@@ -55,6 +63,10 @@ PYTHONPATH=. python3 book/code/tokenizer_analysis.py --pairs data/nlp/pairs.json
 | Whole-word rate | 0.412068 | 0.627376 |
 | Средняя длина BPE-токена | 2.6429 | 2.7694 |
 
+![](../figures/p4_bpe_fertility.png)
+
+![](../figures/p4_bpe_totals.png)
+
 Интерпретация: при одинаковом vocab RUSIT дробится меньше (fertility ниже, whole-word rate выше). Это ожидаемо, потому что в корпусе RUSIT больше коротких канонических форм и служебных частиц.
 
 Примеры BPE-разбиения:
@@ -67,6 +79,10 @@ PYTHONPATH=. python3 book/code/tokenizer_analysis.py --pairs data/nlp/pairs.json
 | — | — | ся | ся |
 | августа | авгу + сте | август | август |
 | года | года | год | год |
+
+![](../figures/p4_bpe_ru_sample.png)
+
+![](../figures/p4_bpe_rusit_sample.png)
 
 ## 25.4. Частицы РУСИТ в BPE
 
@@ -84,6 +100,8 @@ PYTHONPATH=. python3 book/code/tokenizer_analysis.py --pairs data/nlp/pairs.json
 | `ли` | `ли` |
 | `уже` | `уже` |
 | `ещё` | `е` + `щ` + `[UNK]` |
+
+![](../figures/p4_particle_freq.png)
 
 Важно: частицы остались цельными токенами. `ещё` выглядит проблемно только в сырой форме с `ё` (в анализе/корпусе используется нормализация `ё -> е`, и форма `еще` токенизируется как цельный токен). Это ограничение пайплайна нормализации/алфавита, а не грамматики РУСИТ.
 
