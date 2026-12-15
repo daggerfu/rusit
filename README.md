@@ -65,7 +65,7 @@ print(validator.validate("мы буд строи дом").ok)
 В `tools/` есть экспериментальный контур дообучения seq2seq-модели на teacher-корпусе (`build_parallel_corpus.py` → `train_nmt.py` → `eval_nmt.py`/`infer_nmt.py`).
 
 - Базовая модель: `Helsinki-NLP/opus-mt-ru-uk` (MarianMT).
-- Данные: `data/nmt` (RU→RUSIT, 36k train / 2k val / 2k test, teacher `rule-based-v5.3.1`). Есть также `data/nmt_reverse` (RUSIT→RU, тот же объём).
+- Данные: `data/nmt` (RU→RUSIT, teacher `rule-based-v5.3.1`). Целевая сборка: **75 000 train + 20 000 val + 5 000 test** (100 000 пар), источник — предложения из `books/` + добивка из ru-Wikipedia (`wikimedia/wikipedia`, `20231101.ru`, streaming), `seed=42`, `use_spacy=False`, фильтры как в `tools/build_parallel_corpus.py`. Есть также `data/nmt_reverse` (RUSIT→RU).
 - Обучение: `python tools/train_nmt.py --data data/nmt --output models/rusit-ru-marian --fp16` (зависимости: `pip install -e ".[nmt]"` или `transformers datasets sentencepiece sacrebleu accelerate evaluate torch`). Для продолжения с чекпоинта: `--resume-from /path/to/checkpoint-6000` (или `True` для последнего чекпоинта в `--output`).
 
 ### CPU-инференс (CTranslate2, int8)
