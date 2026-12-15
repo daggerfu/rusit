@@ -22,6 +22,7 @@ def main():
     ap.add_argument('--save-steps', type=int, default=500)
     ap.add_argument('--logging-steps', type=int, default=50)
     ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--resume-from', default=None, help='путь к чекпоинту для продолжения обучения (или True для последнего в --output)')
     args=ap.parse_args()
 
     try:
@@ -70,7 +71,10 @@ def main():
     )
     collator = DataCollatorForSeq2Seq(tok, model=model)
     trainer = Seq2SeqTrainer(model=model, args=training_args, train_dataset=ds_tok['train'], eval_dataset=ds_tok['validation'], processing_class=tok, data_collator=collator)
-    trainer.train()
+    resume = args.resume_from
+    if isinstance(resume, str) and resume.lower() == 'true':
+        resume = True
+    trainer.train(resume_from_checkpoint=resume)
     trainer.save_model(args.output)
     tok.save_pretrained(args.output)
     metrics = trainer.evaluate()

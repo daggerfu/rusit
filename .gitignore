@@ -222,6 +222,13 @@ book/out/
 
 # NLP analysis generated artifacts (reproducible via book/code/run_all.py)
 data/nlp/
-models/
+models/*
+!models/rusit-ru-marian-ct2-int8/
+!models/rusit-ru-marian-ct2-int8/**
 reports/nlp/
 data/nmt_demo/
+
+# NMT data/artifacts
+data/wikibooks_src/
+data/wikisource_src/
+models/*/checkpoint-*/
