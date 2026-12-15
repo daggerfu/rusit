@@ -1,18 +1,24 @@
 {
   "books_files": 16,
-  "total": 40000,
-  "train": 36000,
-  "val": 2000,
-  "test": 2000,
-  "validator_invalid": 5244,
-  "validator_pass_rate": 0.8689,
+  "total": 100000,
+  "train": 75000,
+  "val": 20000,
+  "test": 5000,
+  "validator_invalid": 10176,
+  "validator_pass_rate": 0.89824,
   "strict_validator": false,
   "use_spacy": false,
   "seed": 42,
   "teacher": "rule-based-v5.3.1",
+  "sources": {
+    "books_candidates": null,
+    "wiki_articles_used": null
+  },
   "files": {
-    "train": "data/nmt/train.jsonl",
-    "val": "data/nmt/val.jsonl",
-    "test": "data/nmt/test.jsonl"
-  }
+    "train": "/content/rusit/data/nmt/train.jsonl",
+    "val": "/content/rusit/data/nmt/val.jsonl",
+    "test": "/content/rusit/data/nmt/test.jsonl"
+  },
+  "validator_invalid_in_kept": 10176,
+  "validator_pass_rate_kept": 0.89824
 }
