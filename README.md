@@ -106,6 +106,18 @@ print(translate("Я прочитал новую книгу моего друга
 # я кон чити ново книга мой друг.
 ```
 
+
+### Веб-демо
+
+Локальное веб-демо на Flask для ручной проверки перевода (использует CTranslate2 int8 модель или rule-based):
+
+```bash
+python3 tools/web_demo.py --model models/rusit-ru-marian-ct2-int8 --port 7860
+# или rule-based:
+python3 tools/web_demo.py --model rule --port 7860
+```
+
+Откройте `http://127.0.0.1:7860` (Ctrl+Enter — перевести).
 Параметры собранной CPU-версии (из `checkpoint-6000`: шаг 6000/13500, эпоха 1.33/3, база `Helsinki-NLP/opus-mt-ru-uk`, данные `data/nmt`):
 
 | | Значение |
