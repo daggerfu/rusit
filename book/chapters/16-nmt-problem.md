@@ -92,9 +92,13 @@ model(x) -> y'
 - **Базовая модель:** `Helsinki-NLP/opus-mt-ru-uk` (MarianMT).
 - **Среда обучения:** Google Colab GPU.
 - **Оценка:** chrF/BLEU + validator-pass-rate + demo exact.
-- **Интеграция:** `--engine nmt` в существующем CLI.
+- **Интеграция:** NMT-инференс (скрипт/веб-демо) без поломки rule-based режима; целевой интерфейс CLI — `--engine nmt`.
 
 Этот выбор даёт реалистичный путь к воспроизводимому результату без переусложнения инфраструктуры.
+
+<div class="callout">
+<p><strong>Статус на момент актуализации.</strong> Пункты 1–4 и 6 минимального среза закрыты артефактами репозитория: скрипты <span class="code">tools/build_parallel_corpus.py</span>, <span class="code">tools/train_nmt.py</span>, <span class="code">tools/infer_nmt.py</span>, <span class="code">tools/eval_nmt.py</span>, корпус <span class="code">data/nmt/</span> (100k), CPU-модель CTranslate2 и веб-демо. Полноценный флаг <span class="code">--engine nmt</span> в CLI остаётся целевым расширением (глава 21).</p>
+</div>
 
 ## Упражнения
 

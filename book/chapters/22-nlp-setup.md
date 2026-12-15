@@ -25,6 +25,8 @@ PYTHONPATH=. python3 book/code/run_all.py --max-sentences 6000 --dim 100 --epoch
 
 Корпус собран скриптом `book/code/build_nlp_corpus.py` (seed=42, `use_spacy=false`, teacher `rule-based-v5.3.1`).
 
+> Связь с NMT-корпусом: для обучения NMT (часть III) собран отдельный корпус `data/nmt/` на 100 000 пар (75k/20k/5k, `books/` + ru-Wikipedia). NLP-эксперимент Части IV намеренно выполнен на компактном подкорпусе 6 000 пар, чтобы его было легко воспроизвести локально и быстро пересчитывать графики/статистики.
+
 | Параметр | Значение |
 |---|---:|
 | Файлов-источников RU (`books/*.txt`) | 16 |

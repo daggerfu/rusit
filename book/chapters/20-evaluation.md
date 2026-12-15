@@ -34,9 +34,9 @@
 ## 20.3. Команда оценки
 
 ```bash
-python tools/eval_nmt.py \
+python3 tools/eval_nmt.py \
   --model models/rusit-ru-marian \
-  --data data/test.jsonl \
+  --data data/nmt/test.jsonl \
   --report reports/nmt_eval.json
 ```
 

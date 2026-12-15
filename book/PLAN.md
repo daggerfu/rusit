@@ -5,7 +5,9 @@
 Репозиторий: `/content/rusit`
 Формат книги: проект **Skribisto** (Markdown как канон, HTML/PDF — артефакты сборки)
 
-Текущий прогресс: написаны Части I (главы 0–9), II (10–15), III (16–21) и IV (22–25). Собран PDF `book/out/rusit-book-parts-1-3.pdf` (**169 страниц**) и HTML `book/out/rusit-book-parts-1-3.html`. По `skribisto --project book check` — 0 ошибок (21 предупреждение по объёму глав); `--strict` пока не проходит из-за этих предупреждений. До целевого объёма (>=300 стр.) не хватает ~131 страницы.
+Текущий прогресс: написаны Части I (главы 0–9), II (10–15), III (16–21) и IV (22–25). Собран PDF `book/out/rusit-book-parts-1-3.pdf` (**169 страниц**) и HTML `book/out/rusit-book-parts-1-3.html`. По `skribisto --project book check` — 0 ошибок (предупреждения по объёму глав); `--strict` пока не проходит из-за этих предупреждений. До целевого объёма (>=300 стр.) не хватает ~131 страницы.
+
+Актуализация 2026-12-15: корпус NMT пересобран до **100 000 пар** (75 000 train / 20 000 val / 5 000 test), источники — `books/` + добивка ru-Wikipedia (streaming); добавлены CPU-модель CTranslate2 int8, Flask-веб-демо и браузерный ONNX/WASM-демо; в README зафиксированы оба веб-варианта.
 
 ## 1. Цель и результат
 
@@ -45,7 +47,7 @@
 | `RUSIT_5.3.1.md` | Нормативная спецификация языка (главный источник части 1) |
 | `rusit_lexicon.json` | Единственный лексикон (примеры, фактический словарь) |
 | `rusit/*.py` | Исполняемое описание поведения rule-based переводчика (часть 2) |
-| `tests/*.py` (291 тест) | Исполняемая спецификация текущего поведения; фиксируют регрессии |
+| `tests/*.py` (287 тестов, pytest) | Исполняемая спецификация текущего поведения; фиксируют регрессии |
 | `AGENTS.md` | Проектные соглашения и известные расхождения спецификации/кода |
 | `README.md`, `pyproject.toml` | Установка, CLI, зависимости |
 | `tools/translate_books.py` | Пакетный перевод книг (основа для подготовки данных) |
@@ -280,7 +282,7 @@ parts:
 Минимальный CLI-прототип (локально/в Colab):
 
 ```bash
-python tools/build_parallel_corpus.py --books books --out data --max-sentences 200000
+python3 tools/build_parallel_corpus.py --books books --out data/nmt --max-sentences 200000 --val-size 20000 --test-size 5000 --seed 42
 python tools/train_nmt.py --model Helsinki-NLP/opus-mt-ru-uk --data data --output models/rusit-ru-marian
 python tools/eval_nmt.py --model models/rusit-ru-marian --data data/test.jsonl
 python tools/infer_nmt.py --model models/rusit-ru-marian --text "Я прочитал новую книгу моего друга."

@@ -29,19 +29,19 @@
 
 ## 19.3. Сбор или загрузка корпуса
 
-Вариант A — собрать корпус прямо в Colab:
+Вариант A — собрать корпус прямо в Colab (только книги):
 
 ```bash
-!python tools/build_parallel_corpus.py --books books --out data --seed 42 --max-sentences 200000
+!python tools/build_parallel_corpus.py --books books --out data/nmt --seed 42 --max-sentences 200000
 ```
 
-Вариант B — загрузить готовые `train.jsonl`, `val.jsonl`, `test.jsonl` на Google Drive и указать путь.
+Вариант B — использовать готовый корпус проекта `data/nmt/` (рекомендуется для воспроизведения текущего состояния). Актуальный состав: **75 000 train / 20 000 val / 5 000 test** (100 000 пар), teacher `rule-based-v5.3.1`, источники `books/` + ru-Wikipedia (см. `data/nmt/stats.json`).
 
 Минимальная проверка:
 
 ```bash
-!wc -l data/train.jsonl data/val.jsonl data/test.jsonl
-!head -n 1 data/train.jsonl
+!wc -l data/nmt/train.jsonl data/nmt/val.jsonl data/nmt/test.jsonl
+!python3 -c "import json; print(json.loads(open('data/nmt/train.jsonl').readline()))"
 ```
 
 ## 19.4. Запуск обучения
@@ -51,13 +51,28 @@
 ```bash
 !python tools/train_nmt.py \
   --model Helsinki-NLP/opus-mt-ru-uk \
-  --data data \
-  --output models/rusit-ru-marian \
+  --data data/nmt \
+  --output /content/drive/MyDrive/diplom/rusit \
   --epochs 3 \
   --batch-size 8 \
   --lr 3e-5 \
   --max-length 128 \
   --fp16
+
+Продолжение с чекпоинта (если сессия прервалась):
+
+```bash
+!python tools/train_nmt.py \
+  --model Helsinki-NLP/opus-mt-ru-uk \
+  --data data/nmt \
+  --output /content/drive/MyDrive/diplom/rusit \
+  --epochs 3 \
+  --batch-size 8 \
+  --lr 3e-5 \
+  --max-length 128 \
+  --fp16 \
+  --resume-from /content/drive/MyDrive/diplom/rusit/checkpoint-6000
+```
 ```
 
 Ожидаемый результат: в `models/rusit-ru-marian/` появятся `config.json`, веса модели, tokenizer files и training args.
@@ -72,7 +87,26 @@
 
 Подробный расчёт и сравнение с NLLB — в главе 18.
 
-## 19.5. Ноутбук как артефакт
+## 19.5. Конфиг дообучения MarianMT
+
+Рекомендуемая стартовая конфигурация (она же зафиксирована в `tools/train_nmt.py`):
+
+| Параметр | Значение | Почему |
+|---|---:|---|
+| `model_name` | `Helsinki-NLP/opus-mt-ru-uk` | Маленькая, русская source-сторона. |
+| `max_source_length` | 128 | Покрывает большинство предложений корпуса. |
+| `max_target_length` | 128 | RUSIT обычно не длиннее RU. |
+| `learning_rate` | 3e-5 | Консервативно для fine-tuning. |
+| `per_device_train_batch_size` | 8 | Обычно помещается в T4; иначе 4. |
+| `gradient_accumulation_steps` | 2-4 | Компенсирует малый batch. |
+| `num_train_epochs` | 3 | Первый цикл без долгого обучения. |
+| `weight_decay` | 0.01 | Регуляризация. |
+| `fp16` | `True` на GPU | Экономит память. |
+| `save_strategy` | `steps` (напр. 500) | Даёт чекпоинты для resume. |
+
+Для продолжения обучения используется `--resume-from`. Это важно при ограничении Colab-сессии.
+
+## 19.6. Ноутбук как артефакт
 
 Ноутбук `notebooks/train_rusit_nmt_colab.ipynb` должен быть линейным и воспроизводимым. Рекомендуемые ячейки:
 
@@ -88,7 +122,7 @@
 
 Такой ноутбук — не замена скриптам, а удобная обёртка для Colab.
 
-## 19.6. Инференс после обучения
+## 19.7. Инференс после обучения
 
 ```bash
 !python tools/infer_nmt.py \
@@ -104,7 +138,7 @@
 
 Для ручной проверки полезно прогнать 10-20 предложений из разных зон: время, вопрос, отрицание, пассив, мутатив, посессив.
 
-## 19.7. Сохранение и публикация
+## 19.8. Сохранение и публикация
 
 Минимум: сохранить модель на Google Drive.
 
@@ -116,7 +150,7 @@ drive.mount('/content/drive')
 
 Опционально: опубликовать на Hugging Face Hub (если есть токен и решение о публикации). В книге нужно указать точный идентификатор модели/путь.
 
-## 19.8. Типичные проблемы
+## 19.9. Типичные проблемы
 
 | Проблема | Причина | Решение |
 |---|---|---|
@@ -126,7 +160,7 @@ drive.mount('/content/drive')
 | Долгое обучение | Большой корпус | Ограничить `--max-sentences`, начать с 20k-50k. |
 | Colab отключился | Ограничения среды | Сохранять checkpoint'ы, хранить данные на Drive. |
 
-## 19.9. Что фиксировать в книге
+## 19.10. Что фиксировать в книге
 
 В главе нельзя писать «мы обучили модель» без доказательств. Нужно фиксировать:
 
@@ -138,18 +172,15 @@ drive.mount('/content/drive')
 - пример инференса;
 - итоговые метрики.
 
-## 19.10. Фактический прогон 14 декабря 2026
+## 19.11. Фактический прогон (зафиксировано)
 
-Ниже — не шаблон, а зафиксированный запуск. Все артефакты лежат вне git, в
-`/content/drive/MyDrive/diplom/rusit/`; в репозиторий попадают только код,
-корпус и отчёты.
+Ниже — не шаблон, а зафиксированные артефакты. Тяжёлые веса лежат вне git (Google Drive / локально); в репозиторий попадают код, корпус, небольшие модели/демо и отчёты.
 
-**Базовая модель:** `Helsinki-NLP/opus-mt-ru-uk` (MarianMT, ~74M параметров).
-Веса загружались через `from_pretrained`, то есть это дообучение, а не обучение
-с нуля.
+### Прогон A: обучение на корпусе 40k (14 декабря 2026)
 
-**Корпус:** `data/nmt/` — 40 000 пар (36 000 train / 2 000 val / 2 000 test),
-собранных rule-based teacher v5.3.1; `validator_pass_rate` учителя 0,8689.
+**Базовая модель:** `Helsinki-NLP/opus-mt-ru-uk` (MarianMT, ~74M параметров). Веса загружались через `from_pretrained` — дообучение, не обучение с нуля.
+
+**Корпус:** `data/nmt` версии 40 000 пар (36 000 train / 2 000 val / 2 000 test), rule-based teacher v5.3.1, `validator_pass_rate` учителя 0,8689.
 
 **Команда:**
 
@@ -164,16 +195,9 @@ python3 tools/train_nmt.py \
 
 **Окружение:** GPU Tesla T4 (15360 MiB), `torch 2.14.1+cu130`, fp16.
 
-**Ход обучения:** 13 500 шагов (3 эпохи). `eval_loss` снизился с 0,4781 на
-1-й эпохе до **0,3487** на финальной. Чекпоинты сохранялись каждые 1000 шагов
-(`checkpoint-1000` … `checkpoint-13500`). Лог — `train.log`, итоговая оценка
-обучения — `eval_metrics.json`.
+**Ход обучения:** 13 500 шагов (3 эпохи). `eval_loss` снизился с 0,4781 (1-я эпоха) до **0,3487** (финал). Чекпоинты сохранялись каждые 1000 шагов. Лог — `train.log`, итог — `eval_metrics.json`.
 
-**Артефакты в каталоге модели:** `config.json`, `model.safetensors` (≈295 МБ),
-`vocab.json`, `source.spm`, `target.spm`, `tokenizer_config.json`,
-`generation_config.json`, `training_args.bin`.
-
-**Инференс после обучения:**
+**Инференс (smoke):**
 
 ```text
 RU:  Я прочитал новую книгу моего друга.
@@ -186,18 +210,23 @@ RU:  Ты читаешь книгу?
 RUSIT: ли ты чити книга?
 ```
 
-Первые два вывода дословно совпали с teacher-эталоном; в третьем верно
-воспроизведена частица `ли` и каноническая лексема teacher-корпуса `чити`.
+Первые два вывода дословно совпали с teacher-эталоном; в третьем верно воспроизведены частица `ли` и каноническая лексема `чити`.
 
-Промежуточный чекпоинт `checkpoint-11000` на 300 примерах test дал
-`chrf = 88,64`, `bleu = 76,57`, `exact = 0,3433`,
-`validator-pass = 0,8533` — то есть качество стабилизировалось ещё до конца
-3-й эпохи.
+Промежуточный чекпоинт `checkpoint-11000` на 300 примерах test дал `chrF = 88,64`, `BLEU = 76,57`, `exact = 0,3433`, `validator-pass = 0,8533`.
 
-**Вывод:** состояние «запущено» и «воспроизводимо» достигнуто; веса хранятся
-на Drive и намеренно не коммитятся.
+### Прогон B: корпус расширен до 100k (15 декабря 2026)
 
-Если запуск ещё не выполнялся в текущей сессии, в тексте явно пишется: «скрипт/ноутбук подготовлен, обучение выполняется в Colab».
+Корпус пересобран до **100 000 пар** (75 000 train / 20 000 val / 5 000 test, `seed=42`, `use_spacy=false`, teacher `rule-based-v5.3.1`). Источники: `books/` (31 089 train-пар) + добивка ru-Wikipedia streaming (43 911 train-пар); доли в val/test аналогичны. `validator_pass_rate_kept = 0.89824`. Файлы: `data/nmt/{train,val,test}.jsonl`, `data/nmt/stats.json`.
+
+Обучение на 100k в текущей среде **не запускалось** (нет CUDA/GPU). Для продолжения с существующего чекпоинта подготовлен флаг `--resume-from` в `tools/train_nmt.py` (см. §19.4).
+
+### Артефакты CPU/демо (из checkpoint-6000)
+
+- `models/rusit-ru-marian-ct2-int8/` — CTranslate2 int8 (CPU), собран из `checkpoint-6000`; коммитится в репозиторий.
+- `tools/web_demo.py` — Flask-демо (серверный инференс CTranslate2 или rule-based).
+- `demo/browser/index.html` + `tools/export_onnx_browser.py` — браузерный ONNX/WASM-демо (инференс локально в браузере; веса экспортируются из чекпоинта и не коммитятся).
+
+Это фиксирует воспроизводимую цепочку «данные → обучение (GPU) → CPU/веб-артефакт», даже если финальное дообучение на 100k выполняется отдельно.
 
 ## Упражнения
 
