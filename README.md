@@ -107,9 +107,11 @@ print(translate("Я прочитал новую книгу моего друга
 ```
 
 
-### Веб-демо
+### Веб-демо (2 варианта)
 
-Локальное веб-демо на Flask для ручной проверки перевода (использует CTranslate2 int8 модель или rule-based):
+#### 1) Flask + CTranslate2 (серверный инференс на CPU)
+
+Локальное веб-демо для ручной проверки перевода: UI в браузере, перевод выполняется на сервере (CTranslate2, int8, CPU) через `/api/translate`. Можно также запустить в режиме rule-based (без нейросети).
 
 ```bash
 python3 tools/web_demo.py --model models/rusit-ru-marian-ct2-int8 --port 7860
@@ -117,13 +119,13 @@ python3 tools/web_demo.py --model models/rusit-ru-marian-ct2-int8 --port 7860
 python3 tools/web_demo.py --model rule --port 7860
 ```
 
-Откройте `http://127.0.0.1:7860` (Ctrl+Enter — перевести).
+Откройте `http://127.0.0.1:7860` (Ctrl+Enter — перевести). Зависимости: `flask` (+ `ctranslate2 transformers sentencepiece` для нейромодели).
 
-### Веб-демо в браузере (ONNX Runtime Web, без сервера перевода)
+#### 2) Браузерный инференс (ONNX Runtime Web, WASM, без сервера перевода)
 
-Вариант с инференсом прямо в браузере (WASM): модель грузится в браузер, запросы на сервер перевода не отправляются.
+Статическая страница: модель грузится в браузер и перевод выполняется локально (WASM), запросы на сервер перевода не отправляются.
 
-Файлы: `demo/browser/index.html` + модель в `demo/browser/model/` (ONNX encoder/decoder + токенизатор).
+Файлы: `demo/browser/index.html` + модель в `demo/browser/model/` (ONNX `encoder_model_quantized.onnx` / `decoder_model_quantized.onnx` + `tokenizer.json` и конфиги).
 
 Подготовка модели из чекпоинта:
 
@@ -142,7 +144,7 @@ python3 -m http.server 8000
 # открыть http://localhost:8000
 ```
 
-В браузере нажмите «Загрузить модель», затем «Перевести». Первый запуск скачивает веса (~100 МБ, q8) и кэширует их; инференс выполняется локально (ONNX Runtime Web, WASM).
+В браузере нажмите «Загрузить модель», затем «Перевести». Первый запуск скачивает веса (~100 МБ, q8) и кэширует их; инференс выполняется локально (ONNX Runtime Web, WASM). Веса модели в git не хранятся (`demo/browser/model/` в `.gitignore`) — генерируются скриптом экспорта.
 
 Параметры собранной CPU-версии (из `checkpoint-6000`: шаг 6000/13500, эпоха 1.33/3, база `Helsinki-NLP/opus-mt-ru-uk`, данные `data/nmt`):
 
