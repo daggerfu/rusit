@@ -232,3 +232,4 @@ data/nmt_demo/
 data/wikibooks_src/
 data/wikisource_src/
 models/*/checkpoint-*/
+demo/browser/model/

@@ -118,6 +118,32 @@ python3 tools/web_demo.py --model rule --port 7860
 ```
 
 Откройте `http://127.0.0.1:7860` (Ctrl+Enter — перевести).
+
+### Веб-демо в браузере (ONNX Runtime Web, без сервера перевода)
+
+Вариант с инференсом прямо в браузере (WASM): модель грузится в браузер, запросы на сервер перевода не отправляются.
+
+Файлы: `demo/browser/index.html` + модель в `demo/browser/model/` (ONNX encoder/decoder + токенизатор).
+
+Подготовка модели из чекпоинта:
+
+```bash
+pip install optimum[onnxruntime] onnx onnxruntime sentencepiece
+python3 tools/export_onnx_browser.py \
+  --model /content/drive/MyDrive/diplom/rusit/checkpoint-6000 \
+  --out demo/browser/model
+```
+
+Запуск (нужен статический HTTP-сервер, `file://` не подойдёт из-за WASM/CORS):
+
+```bash
+cd demo/browser
+python3 -m http.server 8000
+# открыть http://localhost:8000
+```
+
+В браузере нажмите «Загрузить модель», затем «Перевести». Первый запуск скачивает веса (~100 МБ, q8) и кэширует их; инференс выполняется локально (ONNX Runtime Web, WASM).
+
 Параметры собранной CPU-версии (из `checkpoint-6000`: шаг 6000/13500, эпоха 1.33/3, база `Helsinki-NLP/opus-mt-ru-uk`, данные `data/nmt`):
 
 | | Значение |

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RU → RUSIT (браузер, ONNX)</title>
+  <style>
+    :root { --bg:#f6f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --accent:#2563eb; --border:#dbe1ea; --ok:#166534; }
+    body { margin:0; font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:980px; margin:28px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    h1 { margin:0 0 6px; font-size:28px; }
+    p.sub { margin:0 0 16px; color:var(--muted); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    textarea { width:100%; min-height:170px; box-sizing:border-box; padding:12px; border:1px solid var(--border); border-radius:8px; font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; resize:vertical; }
+    textarea[readonly] { background:#fafafa; }
+    .row { display:flex; gap:12px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+    button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:15px; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .meta { color:var(--muted); font-size:14px; }
+    .status { margin-top:10px; font-size:14px; color:var(--muted); white-space:pre-wrap; }
+    .status.ok { color:var(--ok); }
+    .err { color:#b91c1c; margin-top:10px; white-space:pre-wrap; }
+    .small { font-size:13px; color:var(--muted); margin-top:12px; }
+    code { background:#f3f4f6; padding:1px 4px; border-radius:4px; }
+    @media (max-width: 800px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>RU → RUSIT</h1>
+      <p class="sub">Инференс <b>прямо в браузере</b> через ONNX Runtime Web (WASM). Сервер для перевода не нужен.</p>
+
+      <div class="row" style="margin-top:0;margin-bottom:10px;">
+        <button id="loadBtn">Загрузить модель</button>
+        <span class="meta" id="modelInfo">Модель: ./model (encoder + decoder, int8)</span>
+      </div>
+      <div class="status" id="status">Модель не загружена. Нажмите «Загрузить модель».</div>
+
+      <div class="grid" style="margin-top:16px;">
+        <div>
+          <label for="src">Русский текст</label>
+          <textarea id="src" placeholder="Введите предложение по-русски...">Я прочитал новую книгу моего друга.</textarea>
+        </div>
+        <div>
+          <label for="dst">RUSIT</label>
+          <textarea id="dst" readonly placeholder="Здесь появится перевод..."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn" disabled>Перевести</button>
+        <label>max tokens <input id="maxTokens" type="number" min="8" max="128" value="64" style="width:70px"></label>
+        <span class="meta" id="meta"></span>
+      </div>
+      <div class="err" id="err"></div>
+      <p class="small">Первый запуск скачивает ONNX-веса (~100 МБ) и кэширует их браузером. Откройте страницу через HTTP-сервер (не <code>file://</code>):<br>
+      <code>python3 -m http.server 8000</code> в папке <code>demo/browser</code>, затем откройте <code>http://localhost:8000</code>.</p>
+    </div>
+  </div>
+
+<script type="module">
+import { AutoTokenizer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs';
+
+const src = document.getElementById('src');
+const dst = document.getElementById('dst');
+const btn = document.getElementById('btn');
+const loadBtn = document.getElementById('loadBtn');
+const meta = document.getElementById('meta');
+const err = document.getElementById('err');
+const statusEl = document.getElementById('status');
+
+let tokenizer = null;
+let encSession = null;
+let decSession = null;
+let eosId = 0;
+let padId = 57776;
+
+function setStatus(text, ok=false) {
+  statusEl.textContent = text;
+  statusEl.className = 'status' + (ok ? ' ok' : '');
+}
+
+async function loadModel() {
+  err.textContent = '';
+  btn.disabled = true;
+  loadBtn.disabled = true;
+  try {
+    env.allowLocalModels = true;
+    env.allowRemoteModels = false;
+    env.localModelPath = new URL('.', window.location.href).href;
+
+    setStatus('Загрузка токенизатора...');
+    tokenizer = await AutoTokenizer.from_pretrained('model');
+
+    // special ids
+    eosId = tokenizer.eos_token_id ?? 0;
+    padId = tokenizer.pad_token_id ?? 57776;
+
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+    setStatus('Загрузка encoder ONNX...');
+    encSession = await ort.InferenceSession.create('./model/onnx/encoder_model_quantized.onnx', { executionProviders: ['wasm'] });
+    setStatus('Загрузка decoder ONNX...');
+    decSession = await ort.InferenceSession.create('./model/onnx/decoder_model_quantized.onnx', { executionProviders: ['wasm'] });
+
+    setStatus(`Модель загружена (eos=${eosId}, pad=${padId}). Можно переводить.`, true);
+    btn.disabled = false;
+  } catch (e) {
+    console.error(e);
+    err.textContent = String(e.message || e);
+    setStatus('Ошибка загрузки модели.');
+  } finally {
+    loadBtn.disabled = false;
+  }
+}
+
+function greedyDecode(encoderHiddenStates, attentionMask, maxTokens) {
+  // decoder_start_token_id = pad_token_id for Marian
+  const generated = [padId];
+  for (let step = 0; step < maxTokens; step++) {
+    const decInput = new ort.Tensor('int64', BigInt64Array.from(generated.map(BigInt)), [1, generated.length]);
+    const feeds = {
+      input_ids: decInput,
+      encoder_hidden_states: encoderHiddenStates,
+      encoder_attention_mask: attentionMask,
+    };
+    // run sync-like via cached promise chain not needed; but run is async
+    // handled in caller
+    return { generated, feeds }; // placeholder, actual loop below
+  }
+}
+
+async function translate() {
+  const text = src.value.trim();
+  if (!text || !encSession || !decSession || !tokenizer) return;
+  btn.disabled = true; err.textContent = ''; meta.textContent = 'Перевод...';
+  dst.value = '';
+  try {
+    const t0 = performance.now();
+    const enc = await tokenizer(text, { return_tensor: false });
+    const inputIds = enc.input_ids;
+    const attn = enc.attention_mask;
+
+    const inputIdsTensor = new ort.Tensor('int64', BigInt64Array.from(inputIds.map(BigInt)), [1, inputIds.length]);
+    const attnTensor = new ort.Tensor('int64', BigInt64Array.from(attn.map(BigInt)), [1, attn.length]);
+
+    const encOut = await encSession.run({ input_ids: inputIdsTensor, attention_mask: attnTensor });
+    const encoderHiddenStates = encOut.last_hidden_state;
+
+    const maxTokens = Number(document.getElementById('maxTokens').value) || 64;
+    const generated = [padId]; // decoder_start_token_id = pad
+    for (let step = 0; step < maxTokens; step++) {
+      const decInput = new ort.Tensor('int64', BigInt64Array.from(generated.map(BigInt)), [1, generated.length]);
+      const decOut = await decSession.run({
+        input_ids: decInput,
+        encoder_hidden_states: encoderHiddenStates,
+        encoder_attention_mask: attnTensor,
+      });
+      const logits = decOut.logits;
+      const vocabSize = logits.dims[2];
+      const lastOffset = (generated.length - 1) * vocabSize;
+      const data = logits.data;
+      let bestId = 0;
+      let bestVal = -Infinity;
+      for (let i = 0; i < vocabSize; i++) {
+        const v = data[lastOffset + i];
+        if (v > bestVal) { bestVal = v; bestId = i; }
+      }
+      generated.push(bestId);
+      if (bestId === eosId) break;
+    }
+
+    // decode (skip pad/eos at start/end)
+    const outIds = generated.slice(1).filter(id => id !== eosId && id !== padId);
+    const decoded = tokenizer.decode(outIds, { skip_special_tokens: true, clean_up_tokenization_spaces: true });
+    const ms = performance.now() - t0;
+    dst.value = decoded;
+    meta.textContent = `${ms.toFixed(0)} мс (в браузере, WASM)`;
+  } catch (e) {
+    console.error(e);
+    err.textContent = String(e.message || e);
+    meta.textContent = '';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+loadBtn.addEventListener('click', loadModel);
+btn.addEventListener('click', translate);
+src.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') translate();
+});
+</script>
+</body>
+</html>
